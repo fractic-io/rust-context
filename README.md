@@ -90,10 +90,9 @@ register_ctx_factory!(
 
 `init()` reads the env vars named by `secrets_fetch_region` and
 `secrets_fetch_id` and fetches the `secrets` keys from that Secrets Manager
-secret. Both keys are required when `secrets` is non-empty (omitting one is a
-compile error). With `secrets {}` they can be left out: nothing is fetched,
-neither env var is read, and the context has no `secrets_fetch_region` /
-`secrets_fetch_id` fields, so a context of only `deps` initializes with no
+secret. Both keys are required when `secrets` is non-empty and left out when it
+is empty; either mistake is a compile error. With `secrets {}` nothing is
+fetched and no env var is read, so a context of only `deps` initializes with no
 environment at all:
 
 ```rust
@@ -105,8 +104,6 @@ define_ctx! {
     views {}
 }
 ```
-
-Keys given alongside an empty `secrets {}` are accepted and ignored.
 
 ### Optional secrets
 

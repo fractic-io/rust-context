@@ -82,8 +82,8 @@ pub struct SecretsFetch {
 pub struct DefineCtxInput {
     pub ctx_name: Ident,
     pub env: Vec<KeyTy>,
-    /// `Some` exactly when `secrets` is non-empty. Without secrets the keys
-    /// may be left out, and are ignored when given.
+    /// `Some` exactly when `secrets` is non-empty; the keys are an error
+    /// without secrets.
     pub secrets_fetch: Option<SecretsFetch>,
     pub secrets: Vec<KeyTy>,
     pub deps: Vec<DepItem>,
@@ -127,8 +127,17 @@ impl Parse for DefineCtxInput {
             sec_content.parse_terminated(KeyTy::parse, Token![,])?;
         input.parse::<Token![,]>()?;
 
-        // The fetch keys only matter when there is something to fetch.
+        // The fetch keys name where the secrets come from, so they are
+        // required with secrets and rejected without.
         let secrets_fetch = if sec_items.is_empty() {
+            if let Some(key) = secrets_region_ident.or(secrets_id_ident) {
+                return Err(syn::Error::new(
+                    key.span(),
+                    "`define_ctx!`: `secrets_fetch_region:` and `secrets_fetch_id:` name \
+                     where the secrets are fetched from; with an empty `secrets` there is \
+                     nothing to fetch, so leave them out",
+                ));
+            }
             None
         } else {
             match (secrets_region_ident, secrets_id_ident) {
@@ -318,13 +327,18 @@ mod tests {
     }
 
     #[test]
-    fn fetch_keys_are_accepted_and_ignored_without_secrets() {
-        let input = parse(
-            "name: Ctx, env {}, secrets_fetch_region: REGION, secrets_fetch_id: ID, \
-             secrets {}, deps {}, views {}",
-        )
-        .unwrap();
-        assert!(input.secrets_fetch.is_none());
+    fn fetch_keys_without_secrets_are_an_error() {
+        for keys in [
+            "secrets_fetch_region: REGION, secrets_fetch_id: ID,",
+            "secrets_fetch_id: ID,",
+        ] {
+            let err = parse(&format!(
+                "name: Ctx, env {{}}, {keys} secrets {{}}, deps {{}}, views {{}}"
+            ))
+            .unwrap_err()
+            .to_string();
+            assert!(err.contains("nothing to fetch"), "{keys}: {err}");
+        }
     }
 
     #[test]
