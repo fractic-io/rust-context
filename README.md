@@ -22,8 +22,8 @@ use fractic_context::define_ctx;
 define_ctx! {
     name: Ctx,
     env { PORT: u16 },
-    // Env vars naming the Secrets Manager region and secret id. Needed only
-    // when `secrets` is non-empty; see "Secrets" below.
+    // Env vars naming the Secrets Manager region and secret id, given only
+    // with a non-empty `secrets` (see "Secrets" below).
     secrets_fetch_region: SECRETS_REGION,
     secrets_fetch_id: SECRETS_ID,
     secrets { DB_URL: String },
@@ -90,10 +90,10 @@ register_ctx_factory!(
 
 `init()` reads the env vars named by `secrets_fetch_region` and
 `secrets_fetch_id` and fetches the `secrets` keys from that Secrets Manager
-secret. Both keys are required when `secrets` is non-empty and left out when it
-is empty; either mistake is a compile error. With `secrets {}` nothing is
-fetched and no env var is read, so a context of only `deps` initializes with no
-environment at all:
+secret. Both keys are required when `secrets` is non-empty and must be left out
+when it is empty: either mistake is a compile error. With `secrets {}` nothing
+is fetched and no env var is read, so a context of only `deps` initializes with
+no environment at all:
 
 ```rust
 define_ctx! {

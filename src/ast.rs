@@ -82,8 +82,8 @@ pub struct SecretsFetch {
 pub struct DefineCtxInput {
     pub ctx_name: Ident,
     pub env: Vec<KeyTy>,
-    /// `Some` exactly when `secrets` is non-empty; the keys are an error
-    /// without secrets.
+    /// `Some` exactly when `secrets` is non-empty. The keys are required then
+    /// and rejected when `secrets` is empty.
     pub secrets_fetch: Option<SecretsFetch>,
     pub secrets: Vec<KeyTy>,
     pub deps: Vec<DepItem>,
@@ -127,8 +127,6 @@ impl Parse for DefineCtxInput {
             sec_content.parse_terminated(KeyTy::parse, Token![,])?;
         input.parse::<Token![,]>()?;
 
-        // The fetch keys name where the secrets come from, so they are
-        // required with secrets and rejected without.
         let secrets_fetch = if sec_items.is_empty() {
             if let Some(key) = secrets_region_ident.or(secrets_id_ident) {
                 return Err(syn::Error::new(
