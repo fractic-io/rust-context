@@ -327,8 +327,10 @@ pub fn gen_define_ctx(input: DefineCtxInput) -> TokenStream2 {
         // Test-only init: bypass external env and secrets by providing values directly.
         #[cfg(test)]
         impl #ctx_name {
-            // One argument per env var and secret.
-            #[allow(clippy::too_many_arguments)]
+            #[allow(
+                clippy::too_many_arguments,
+                reason = "takes one argument per env var and secret of the context"
+            )]
             pub fn init_test(
                 #(#test_init_env_args,)*
                 #(#test_init_secret_args,)*
