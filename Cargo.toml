@@ -1,19 +1,28 @@
 [package]
 name = "fractic-context"
-version = "2.0.0"
+version = "2.1.0"
 authors = ["Mart van Buren <mart@fractic.io>"]
 edition = "2021"
+description = "Macros that generate a typed application context: environment variables, AWS Secrets Manager secrets and overridable dependencies."
+license = "MIT"
+repository = "https://github.com/fractic-io/rust-context"
+readme = "README.md"
+keywords = ["context", "dependency-injection", "config", "macros"]
+categories = ["config", "rust-patterns"]
+exclude = ["/AGENTS.md", "/CLAUDE.md", "/_"]
 
 [lib]
 proc-macro = true
 
 [dependencies]
-async-trait = "^0.1.88"
 convert_case = "^0.11.0"
-fractic-aws-secrets = { git = "https://github.com/fractic-io/rust-aws-secrets.git" }
-fractic-server-error = { git = "https://github.com/fractic-io/rust-server-error.git" }
-once_cell = "^1.19.0"
 proc-macro2 = "^1.0.95"
 quote = "^1.0.40"
-syn = { version = "^2.0.104", features = ["full"] }
+syn = { version = "^2.0.104", features = ["full", "extra-traits"] }
+
+# What the generated code names, for the tests and the README's examples.
+[dev-dependencies]
+async-trait = "^0.1.88"
+fractic-aws-secrets = { version = "0.2.0", git = "https://github.com/fractic-io/rust-aws-secrets.git" }
+fractic-server-error = { version = "0.6.0", git = "https://github.com/fractic-io/rust-server-error.git" }
 tokio = { version = "^1.41.0", features = ["full"] }
