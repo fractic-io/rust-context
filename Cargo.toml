@@ -1,6 +1,6 @@
 [package]
 name = "fractic-context"
-version = "2.1.0-beta.1"
+version = "2.1.0"
 authors = ["Mart van Buren <mart@fractic.io>"]
 edition = "2021"
 description = "Macros that generate a typed application context: environment variables, AWS Secrets Manager secrets and overridable dependencies."
@@ -23,6 +23,6 @@ syn = { version = "^2.0.104", features = ["full", "extra-traits"] }
 # What the generated code names, for the tests and the README's examples.
 [dev-dependencies]
 async-trait = "^0.1.88"
-fractic-aws-secrets = { version = "0.2.0-beta.1", git = "https://github.com/fractic-io/rust-aws-secrets.git" }
-fractic-server-error = { version = "0.6.0-beta.1", git = "https://github.com/fractic-io/rust-server-error.git" }
+fractic-aws-secrets = { version = "0.2.0", git = "https://github.com/fractic-io/rust-aws-secrets.git" }
+fractic-server-error = { version = "0.6.0", git = "https://github.com/fractic-io/rust-server-error.git" }
 tokio = { version = "^1.41.0", features = ["full"] }
